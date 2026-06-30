@@ -1,3 +1,3 @@
 # hmtyoung.github.io
-User Landing Page
+User Landing Page:
 <https://hmtyoung.github.io>
