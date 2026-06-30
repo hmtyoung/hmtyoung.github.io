@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T. Young</title>
+<style>
+  :root{
+    --bg:#eef1f5;
+    --trace-dim: rgba(140, 160, 185, 0.16);
+    --trace-glow: #6fa8d8;
+    --node-dim: rgba(130,150,180,0.20);
+    --text-main:#1f2a38;
+    --text-dim:#6b7888;
+    --accent:#1f7fd6;
+    --card-bg: rgba(255,255,255,0.62);
+    --card-border: rgba(90,130,175,0.30);
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0;
+    padding:0;
+    min-height:100%;
+    background:var(--bg);
+    color:var(--text-main);
+    font-family:'IBM Plex Mono','Courier New',monospace;
+    overflow-x:hidden;
+  }
+
+  /* ---------- circuit background ---------- */
+  .circuit-layer{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:0;
+    pointer-events:none;
+  }
+  #circuit-dim{ opacity:1; }
+  #circuit-glow{
+    opacity:1;
+    -webkit-mask-image: radial-gradient(circle 260px at var(--mx,50%) var(--my,50%), black 0%, black 35%, transparent 75%);
+    mask-image: radial-gradient(circle 260px at var(--mx,50%) var(--my,50%), black 0%, black 35%, transparent 75%);
+    transition: mask-position 0.05s linear;
+    filter: drop-shadow(0 0 4px rgba(111,168,216,0.45));
+  }
+
+  .vignette{
+    position:fixed;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+    background: radial-gradient(ellipse at center, transparent 0%, rgba(180,195,210,0.35) 100%);
+  }
+
+  /* ---------- content ---------- */
+  .page{
+    position:relative;
+    z-index:2;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:9vh 6vw 8vh;
+  }
+
+  .hero{
+    text-align:center;
+    margin-bottom:7vh;
+  }
+
+  .eyebrow{
+    font-size:0.72rem;
+    letter-spacing:0.45em;
+    text-transform:uppercase;
+    color:var(--accent);
+    opacity:0.75;
+    margin:0 0 1.1rem;
+  }
+
+  h1{
+    font-size:clamp(2.6rem, 8vw, 5.2rem);
+    font-weight:600;
+    letter-spacing:0.06em;
+    margin:0;
+    color:var(--text-main);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+  }
+
+  .underline{
+    width:min(420px, 70vw);
+    height:2px;
+    margin:1.4rem auto 1.6rem;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    position:relative;
+  }
+  .underline::before, .underline::after{
+    content:'';
+    position:absolute;
+    top:-3px;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 8px var(--accent);
+  }
+  .underline::before{ left:0; }
+  .underline::after{ right:0; }
+
+  .subtitle{
+    font-size:0.95rem;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin:0;
+  }
+
+  /* ---------- links grid ---------- */
+  .links-title{
+    font-size:0.7rem;
+    letter-spacing:0.4em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin:0 0 1.6rem;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+    gap:1.1rem;
+    width:100%;
+    max-width:920px;
+  }
+
+  .card{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:0.4rem;
+    padding:1.3rem 1.4rem;
+    background:var(--card-bg);
+    border:1px solid var(--card-border);
+    border-radius:6px;
+    text-decoration:none;
+    color:var(--text-main);
+    backdrop-filter: blur(2px);
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .card::before{
+    content:'';
+    position:absolute;
+    top:0; left:0;
+    width:14px; height:1px;
+    background:var(--accent);
+    opacity:0.6;
+  }
+  .card::after{
+    content:'';
+    position:absolute;
+    top:0; left:0;
+    width:1px; height:14px;
+    background:var(--accent);
+    opacity:0.6;
+  }
+  .card:hover{
+    transform:translateY(-3px);
+    border-color: var(--trace-glow);
+    box-shadow: 0 6px 20px rgba(60,90,130,0.18), 0 0 14px rgba(47,143,224,0.20);
+  }
+
+  .card .tag{
+    font-size:0.65rem;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    color:var(--accent);
+    opacity:0.7;
+  }
+  .card .name{
+    font-size:1.02rem;
+    font-weight:600;
+    letter-spacing:0.02em;
+  }
+  .card .desc{
+    font-size:0.8rem;
+    color:var(--text-dim);
+    line-height:1.4;
+  }
+
+  footer{
+    margin-top:6vh;
+    font-size:0.7rem;
+    letter-spacing:0.15em;
+    color:var(--text-dim);
+    opacity:0.6;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    #circuit-glow{ transition:none; }
+    .card{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<svg class="circuit-layer" id="circuit-dim" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="trace-pattern-dim" width="220" height="220" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="var(--trace-dim)" stroke-width="1.4" stroke-linecap="round">
+        <path d="M0 40 H70 L90 60 V120 L110 140 H220" />
+        <path d="M40 0 V50 L60 70 H140 L160 90 V220" />
+        <path d="M180 0 V30 L160 50 H100 L80 70 V160 L100 180 H160" />
+        <path d="M0 160 H40 L60 180 V220" />
+        <path d="M200 200 H140 L120 180" />
+        <path d="M0 100 H20" />
+      </g>
+      <g fill="var(--node-dim)">
+        <circle cx="70" cy="40" r="3.2" />
+        <circle cx="90" cy="60" r="3.2" />
+        <circle cx="110" cy="140" r="3.2" />
+        <circle cx="40" cy="50" r="2.6" />
+        <circle cx="60" cy="70" r="2.6" />
+        <circle cx="160" cy="90" r="2.6" />
+        <circle cx="160" cy="50" r="2.6" />
+        <circle cx="80" cy="70" r="2.6" />
+        <circle cx="100" cy="180" r="2.6" />
+        <circle cx="60" cy="180" r="2.6" />
+        <circle cx="120" cy="180" r="2.6" />
+      </g>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#trace-pattern-dim)" />
+</svg>
+
+<svg class="circuit-layer" id="circuit-glow" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="trace-pattern-glow" width="220" height="220" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="var(--trace-glow)" stroke-width="1.4" stroke-linecap="round">
+        <path d="M0 40 H70 L90 60 V120 L110 140 H220" />
+        <path d="M40 0 V50 L60 70 H140 L160 90 V220" />
+        <path d="M180 0 V30 L160 50 H100 L80 70 V160 L100 180 H160" />
+        <path d="M0 160 H40 L60 180 V220" />
+        <path d="M200 200 H140 L120 180" />
+        <path d="M0 100 H20" />
+      </g>
+      <g fill="var(--trace-glow)">
+        <circle cx="70" cy="40" r="3.2" />
+        <circle cx="90" cy="60" r="3.2" />
+        <circle cx="110" cy="140" r="3.2" />
+        <circle cx="40" cy="50" r="2.6" />
+        <circle cx="60" cy="70" r="2.6" />
+        <circle cx="160" cy="90" r="2.6" />
+        <circle cx="160" cy="50" r="2.6" />
+        <circle cx="80" cy="70" r="2.6" />
+        <circle cx="100" cy="180" r="2.6" />
+        <circle cx="60" cy="180" r="2.6" />
+        <circle cx="120" cy="180" r="2.6" />
+      </g>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#trace-pattern-glow)" />
+</svg>
+
+<div class="vignette"></div>
+
+<div class="page">
+  <div class="hero">
+    <p class="eyebrow">github / work</p>
+    <h1>T. YOUNG</h1>
+    <div class="underline"></div>
+    <p class="subtitle">R&amp;D Automation Engineer</p>
+  </div>
+
+  <p class="links-title">Projects</p>
+  <div class="grid" id="project-grid"></div>
+
+  <footer>github.com/your-username</footer>
+</div>
+
+<script>
+  // ---- EDIT THIS LIST to add your real repos ----
+  // tag: short category label, name: shown title, desc: one-line summary, url: github link
+  const projects = [
+    { tag:"Robotics", name:"Project Alpha",  desc:"Short description goes here.", url:"https://github.com/your-username/project-alpha" },
+    { tag:"Vision",   name:"Project Beta",   desc:"Short description goes here.", url:"https://github.com/your-username/project-beta" },
+    { tag:"PLC",      name:"Project Gamma",  desc:"Short description goes here.", url:"https://github.com/your-username/project-gamma" },
+    { tag:"Tooling",  name:"Project Delta",  desc:"Short description goes here.", url:"https://github.com/your-username/project-delta" },
+    { tag:"Scripts",  name:"Project Epsilon",desc:"Short description goes here.", url:"https://github.com/your-username/project-epsilon" },
+    { tag:"Misc",     name:"Project Zeta",   desc:"Short description goes here.", url:"https://github.com/your-username/project-zeta" }
+  ];
+
+  const grid = document.getElementById('project-grid');
+  grid.innerHTML = projects.map(p => `
+    <a class="card" href="${p.url}" target="_blank" rel="noopener">
+      <span class="tag">${p.tag}</span>
+      <span class="name">${p.name}</span>
+      <span class="desc">${p.desc}</span>
+    </a>
+  `).join('');
+
+  // ---- cursor-follow glow ----
+  const root = document.documentElement;
+  let targetX = 50, targetY = 50, curX = 50, curY = 50;
+
+  window.addEventListener('pointermove', (e) => {
+    targetX = (e.clientX / window.innerWidth) * 100;
+    targetY = (e.clientY / window.innerHeight) * 100;
+  });
+
+  function animate(){
+    curX += (targetX - curX) * 0.12;
+    curY += (targetY - curY) * 0.12;
+    root.style.setProperty('--mx', curX + '%');
+    root.style.setProperty('--my', curY + '%');
+    requestAnimationFrame(animate);
+  }
+  animate();
+</script>
+
+</body>
+</html>
